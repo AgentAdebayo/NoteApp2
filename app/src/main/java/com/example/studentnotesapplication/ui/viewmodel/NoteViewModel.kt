@@ -29,8 +29,8 @@ class NoteViewModel @Inject constructor(
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
     
-    private val _operationResult = MutableLiveData<OperationResult>()
-    val operationResult: LiveData<OperationResult> = _operationResult
+    private val _operationResult = MutableLiveData<OperationResult?>()
+    val operationResult: LiveData<OperationResult?> = _operationResult
     
     private val _currentNote = MutableLiveData<Note?>()
     val currentNote: LiveData<Note?> = _currentNote

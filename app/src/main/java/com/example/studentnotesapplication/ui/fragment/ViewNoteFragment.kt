@@ -129,6 +129,9 @@ class ViewNoteFragment : Fragment() {
                 is NoteViewModel.OperationResult.Error -> {
                     Toast.makeText(context, result.message, Toast.LENGTH_SHORT).show()
                 }
+                null -> {
+                    // Do nothing when result is null
+                }
             }
         }
         
