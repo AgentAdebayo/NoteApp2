@@ -9,8 +9,9 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import androidx.recyclerview.widget.GridLayoutManager
 import com.example.notesapp.databinding.FragmentViewNoteBinding
-
+import com.example.studentnotesapplication.ui.adapter.SelectedImagesAdapter
 import com.example.studentnotesapplication.ui.viewmodel.NoteViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -22,6 +23,8 @@ class ViewNoteFragment : Fragment() {
     
     private val noteViewModel: NoteViewModel by viewModels()
     private val args: ViewNoteFragmentArgs by navArgs()
+    
+    private lateinit var imagesAdapter: SelectedImagesAdapter
     
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -35,12 +38,32 @@ class ViewNoteFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         
+        setupImagesRecyclerView()
         setupViews()
         loadNote()
         observeViewModel()
     }
     
+    private fun setupImagesRecyclerView() {
+        imagesAdapter = SelectedImagesAdapter(
+            onRemoveImage = { imagePath ->
+                // For view-only mode, we don't need to handle removal
+            },
+            isViewOnly = true
+        )
+        
+        binding.rvNoteImages.apply {
+            layoutManager = GridLayoutManager(context, 3)
+            adapter = imagesAdapter
+        }
+    }
+    
     private fun setupViews() {
+        // Setup back button
+        binding.btnBack.setOnClickListener {
+            findNavController().navigateUp()
+        }
+        
         if (args.isTeacherView) {
             binding.llMarkUpdate.visibility = View.VISIBLE
             binding.btnUpdateMark.setOnClickListener {
@@ -79,6 +102,16 @@ class ViewNoteFragment : Fragment() {
                 binding.tvNoteDescription.text = it.description
                 binding.tvNoteDate.text = "Created: ${java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault()).format(java.util.Date(it.createdAt))}"
                 binding.tvNoteMark.text = "Mark: ${it.mark}"
+                
+                // Display images
+                if (it.imageUrls.isNotEmpty()) {
+                    binding.rvNoteImages.visibility = View.VISIBLE
+                    binding.tvNoImages.visibility = View.GONE
+                    imagesAdapter.submitList(it.imageUrls)
+                } else {
+                    binding.rvNoteImages.visibility = View.GONE
+                    binding.tvNoImages.visibility = View.VISIBLE
+                }
             }
         }
         
@@ -87,6 +120,11 @@ class ViewNoteFragment : Fragment() {
                 is NoteViewModel.OperationResult.Success -> {
                     Toast.makeText(context, result.message, Toast.LENGTH_SHORT).show()
                     binding.etMark.text?.clear()
+                    
+                    // Navigate back to home after successful mark update
+                    if (args.isTeacherView) {
+                        findNavController().navigateUp()
+                    }
                 }
                 is NoteViewModel.OperationResult.Error -> {
                     Toast.makeText(context, result.message, Toast.LENGTH_SHORT).show()

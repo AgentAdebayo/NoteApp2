@@ -11,15 +11,27 @@ import com.example.studentnotesapplication.data.entity.Teacher
 class TeacherSpinnerAdapter(
     context: Context,
     private val teachers: List<Teacher>
-) : ArrayAdapter<Teacher>(context, android.R.layout.simple_spinner_item, teachers) {
+) : ArrayAdapter<Any>(context, android.R.layout.simple_spinner_item, createItemsList(teachers)) {
+
+    companion object {
+        private const val PLACEHOLDER_TEXT = "Please select a teacher"
+        
+        private fun createItemsList(teachers: List<Teacher>): List<Any> {
+            return listOf(PLACEHOLDER_TEXT) + teachers
+        }
+    }
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val view = convertView ?: LayoutInflater.from(context)
             .inflate(android.R.layout.simple_spinner_item, parent, false)
         
         val textView = view.findViewById<TextView>(android.R.id.text1)
-        val teacher = teachers[position]
-        textView.text = "${teacher.firstName} ${teacher.lastName}"
+        val item = getItem(position)
+        
+        when (item) {
+            is String -> textView.text = item
+            is Teacher -> textView.text = "${item.firstName} ${item.lastName}"
+        }
         
         return view
     }
@@ -29,9 +41,21 @@ class TeacherSpinnerAdapter(
             .inflate(android.R.layout.simple_spinner_dropdown_item, parent, false)
         
         val textView = view.findViewById<TextView>(android.R.id.text1)
-        val teacher = teachers[position]
-        textView.text = "${teacher.firstName} ${teacher.lastName} (${teacher.email})"
+        val item = getItem(position)
+        
+        when (item) {
+            is String -> textView.text = item
+            is Teacher -> textView.text = "${item.firstName} ${item.lastName} (${item.email})"
+        }
         
         return view
+    }
+    
+    fun getTeacherAtPosition(position: Int): Teacher? {
+        return if (position > 0 && position <= teachers.size) {
+            teachers[position - 1]
+        } else {
+            null
+        }
     }
 }
